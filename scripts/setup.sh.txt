@@ -1,0 +1,76 @@
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+
+# Directories
+BACKUP_DIR="/var/backups/office-server"
+REPORT_DIR="/var/log/office-server"
+
+CSV_FILE="$PROJECT_DIR/data/staff.csv"
+
+if [[ $EUID -ne 0 ]]; then
+    echo "Error: Please run this script as root."
+    exit 1
+fi
+
+echo "=========================================="
+echo "       OFFICE SERVER AUTOMATION SETUP"
+echo "=========================================="
+
+for command in bash tar gzip find journalctl systemctl useradd
+do
+    if ! command -v "$command" >/dev/null 2>&1; then
+        echo "Error: Missing required command: $command"
+        exit 1
+    fi
+done
+
+echo "Required commands verified."
+
+mkdir -p "$BACKUP_DIR"
+mkdir -p "$REPORT_DIR"
+
+echo "Backup and report directories created."
+
+chmod 750 "$SCRIPT_DIR"/*.sh
+
+echo "Script permissions configured."
+
+if [[ ! -f "$CSV_FILE" ]]; then
+    echo "Warning: staff.csv not found."
+    echo "User creation will be skipped."
+else
+    echo "Staff CSV file found."
+fi
+
+if [[ "$1" == "--create-users" ]]; then
+
+    if [[ ! -f "$CSV_FILE" ]]; then
+        echo "Error: Cannot create users without staff.csv."
+        exit 1
+    fi
+
+    echo "Starting automatic user creation..."
+
+    (
+        cd "$PROJECT_DIR/scripts" || exit 1
+        ./create_users.sh
+    )
+
+    if [[ $? -ne 0 ]]; then
+        echo "Error: User creation failed."
+        exit 1
+    fi
+fi
+
+echo ""
+echo "=========================================="
+echo "       AUTOMATION SETUP COMPLETED"
+echo "=========================================="
+
+echo "Backup directory: $BACKUP_DIR"
+echo "Report directory: $REPORT_DIR"
+
+echo ""
+echo "Remember to configure the systemd timers."
+echo "This is handled by the services configuration."

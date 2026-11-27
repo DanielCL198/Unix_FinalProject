@@ -1,0 +1,5 @@
+username,group,shell
+john,staff,/bin/bash
+sarah,staff,/bin/bash
+michael,admin,/bin/bash
+alex,guest,/bin/bash

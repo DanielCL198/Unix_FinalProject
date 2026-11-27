@@ -1,0 +1,40 @@
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+CSV_FILE="$SCRIPT_DIR/../data/staff.csv"
+
+if [[ $EUID -ne 0 ]]; then
+    echo "Error: Please run this script as root."
+    exit 1
+fi
+
+if [[ ! -f "$CSV_FILE" ]]; then
+    echo "Error: CSV file not found."
+    exit 1
+fi
+
+echo "Starting user creation..."
+
+tail -n +2 "$CSV_FILE" | while IFS=',' read -r username group shell
+do
+
+    [[ -z "$username" ]] && continue
+
+    if id "$username" &>/dev/null; then
+        echo "User $username already exists. Skipping."
+        continue
+    fi
+
+    if ! getent group "$group" >/dev/null; then
+        echo "Group $group does not exist. Skipping $username."
+        continue
+    fi
+
+    useradd -m -g "$group" -s "$shell" "$username"
+
+    passwd -l "$username" >/dev/null
+
+    echo "Successfully created user: $username"
+
+done
+
+echo "User creation process completed."
