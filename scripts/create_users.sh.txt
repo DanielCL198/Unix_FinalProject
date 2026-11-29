@@ -1,40 +1,46 @@
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-CSV_FILE="$SCRIPT_DIR/../data/staff.csv"
+set -euo pipefail
 
-if [[ $EUID -ne 0 ]]; then
-    echo "Error: Please run this script as root."
+GROUP="webteam"
+
+if [[ "$EUID" -ne 0 ]]; then
+    echo "Please run this script using sudo."
     exit 1
 fi
 
-if [[ ! -f "$CSV_FILE" ]]; then
-    echo "Error: CSV file not found."
+if [[ $# -ne 1 ]]; then
+    echo "Usage: sudo ./create_users.sh username"
     exit 1
 fi
 
-echo "Starting user creation..."
+USERNAME="$1"
 
-tail -n +2 "$CSV_FILE" | while IFS=',' read -r username group shell
-do
+if [[ ! "$USERNAME" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]]; then
+    echo "Invalid username."
+    exit 1
+fi
 
-    [[ -z "$username" ]] && continue
+if ! getent group "$GROUP" > /dev/null; then
+    echo "Error: The webteam group does not exist."
+    exit 1
+fi
 
-    if id "$username" &>/dev/null; then
-        echo "User $username already exists. Skipping."
-        continue
-    fi
+if id "$USERNAME" &>/dev/null; then
+    echo "Error: User $USERNAME already exists."
+    exit 1
+fi
 
-    if ! getent group "$group" >/dev/null; then
-        echo "Group $group does not exist. Skipping $username."
-        continue
-    fi
+useradd -m -s /bin/bash "$USERNAME"
 
-    useradd -m -g "$group" -s "$shell" "$username"
+usermod -aG "$GROUP" "$USERNAME"
 
-    passwd -l "$username" >/dev/null
+TEMP_PASSWORD=$(openssl rand -base64 18)
 
-    echo "Successfully created user: $username"
+echo "$USERNAME:$TEMP_PASSWORD" | chpasswd
 
-done
+chage -d 0 "$USERNAME"
 
-echo "User creation process completed."
+echo "User $USERNAME successfully created!"
+echo "Added to group: $GROUP"
+echo "Temporary password: $TEMP_PASSWORD"
+echo "The user must change their password at first login."
