@@ -74,7 +74,7 @@ Defined in `config/club-website.cron`, installed to `/etc/cron.d/club-website`:
 
 ## 7. Installation
 
-See [INSTALL.md](INSTALL.md).
+See [HowToInstall.docx](HowToInstall.docx).
 
 ## 8. Challenges
 
