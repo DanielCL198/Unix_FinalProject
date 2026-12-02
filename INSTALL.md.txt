@@ -7,7 +7,7 @@ project on a fresh CentOS installation.
 
 # Part 1: Users and Security
 
-Written by Daniel Corucuera.
+Written by Daniel Corcuera.
 
 See the user and security setup instructions provided
 by Daniel Corucuera.
