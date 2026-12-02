@@ -1,4 +1,4 @@
-
+#!/bin/bash
 set -euo pipefail
 
 GROUP="webteam"
@@ -9,7 +9,7 @@ if [[ "$EUID" -ne 0 ]]; then
 fi
 
 if [[ $# -ne 1 ]]; then
-    echo "Usage: sudo ./create_users.sh username"
+    echo "Usage: sudo ./scripts/create_users.sh username"
     exit 1
 fi
 

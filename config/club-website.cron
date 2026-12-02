@@ -1,0 +1,10 @@
+# Club website scheduled tasks (installed to /etc/cron.d/club-website)
+# minute hour day month weekday user command
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Back up the website every day at 2:00 AM
+0 2 * * * root /usr/local/bin/backup.sh > /dev/null
+
+# Check that Apache is running every 10 minutes
+*/10 * * * * root /usr/local/bin/site-check.sh > /dev/null

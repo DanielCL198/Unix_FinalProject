@@ -1,8 +1,9 @@
+#!/bin/bash
 set -euo pipefail
 
 WEB_DIR="/var/www/html"
-BACKUP_DIR="/var/backups/final-project"
-LOG_DIR="/var/log/final-project"
+BACKUP_DIR="/var/backups/club-website"
+LOG_DIR="/var/log/club-website"
 LOG_FILE="$LOG_DIR/backup.log"
 
 if [[ "$EUID" -ne 0 ]]; then
@@ -20,7 +21,7 @@ mkdir -p "$LOG_DIR"
 
 DATE=$(date +"%Y-%m-%d_%H-%M-%S")
 
-BACKUP_FILE="$BACKUP_DIR/final-project-$DATE.tar.gz"
+BACKUP_FILE="$BACKUP_DIR/club-website-$DATE.tar.gz"
 
 tar -czf "$BACKUP_FILE" -C "$WEB_DIR" .
 
